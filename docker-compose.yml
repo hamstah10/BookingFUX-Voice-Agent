@@ -1,0 +1,41 @@
+services:
+  api:
+    build: ./backend
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: 0
+      APP_SECRET: change-me
+      APP_TENANT_TOKEN_SECRET: change-me
+      APP_WEBHOOK_SECRET: change-me
+      DATABASE_URL: mysql://bookingfux:change-me@mysql:3306/bookingfux?serverVersion=8.4
+      SIP_PROVIDER: test
+      OPENAI_REALTIME_MODEL: gpt-realtime-2.1
+      CORS_ALLOWED_ORIGINS: http://localhost:8090
+    ports: ['8081:8080']
+    depends_on:
+      mysql: { condition: service_healthy }
+  frontend:
+    build: { context: ., dockerfile: Dockerfile.frontend }
+    ports: ['8090:80']
+    depends_on: [api]
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: bookingfux
+      MYSQL_USER: bookingfux
+      MYSQL_PASSWORD: change-me
+      MYSQL_ROOT_PASSWORD: root-change-me
+    ports: ['3307:3306']
+    volumes: [bookingfux_mysql:/var/lib/mysql]
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'bookingfux', '-pchange-me']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ['6380:6379']
+    volumes: [bookingfux_redis:/data]
+volumes:
+  bookingfux_mysql:
+  bookingfux_redis:
