@@ -15,3 +15,11 @@
 - Initiales BookingFUX-Dashboard mit Demo-Mandant.
 - Live-Call-Center und Browser-Testmodus als lokale Simulation.
 - Responsive Layout und dokumentierter Integrationsstatus.
+## 0.2.1 - Lokaler Docker-Serverbetrieb
+
+- Lokalen Docker-Compose-Stack frisch gebaut und gestartet.
+- MySQL-Migrationen bis `Version20261225000700` erfolgreich ausgeführt.
+- Doppelte `call_summaries`-Migration als reservierte, idempotente Migration korrigiert.
+- Verifiziert: Frontend HTTP 200, API Health `status=ok`, MySQL healthy, PHPUnit 4 Tests / 88 Assertions.
+- Portainer-/GitHub-Deployment-Dateien und private Repository-Veröffentlichung ergänzt.
+
