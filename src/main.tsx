@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { bookingApi } from "./api";
 import "./styles.css";
+import "./workspace.css";
 
 const nav = [
   ["Übersicht", LayoutDashboard],
@@ -130,13 +131,13 @@ function App() {
           ))}
         </nav>
         <div className="nav-foot">
-          <button>
+          <button onClick={() => setActive("Wissensdatenbank")}>
             <BookOpen size={17} />
-            Wissensdatenbank
+            <span>Wissensdatenbank</span>
           </button>
-          <button>
+          <button onClick={() => setActive("Einstellungen")}>
             <Settings size={17} />
-            Einstellungen
+            <span>Einstellungen</span>
           </button>
         </div>
         <div className="connection">
@@ -194,7 +195,7 @@ function App() {
             color="violet"
           />
         </section>
-        <div className="grid">
+        {active === "Übersicht" ? <div className="grid">
           <section className="panel calls">
             <div className="panel-head">
               <div>
@@ -389,7 +390,7 @@ function App() {
               </button>
             </section>
           </aside>
-        </div>
+        </div> : <WorkspaceView active={active} onNavigate={setActive} />}
       </main>
       {showToast && (
         <div className="toast">
@@ -439,5 +440,21 @@ function Detail({
       <b className={green ? "green" : ""}>{value}</b>
     </div>
   );
+}
+function WorkspaceView({ active, onNavigate }: { active: string; onNavigate: (value: string) => void }) {
+  const views: Record<string, { title: string; description: string; items: string[] }> = {
+    "Live Call Center": { title: "Live Call Center", description: "Gespräche, Warteschlange und Browser-Testmodus", items: ["Aktive Gespräche", "Wartende Anrufe", "Mitarbeiterübernahme"] },
+    Kalender: { title: "Kalender", description: "Termine und Verfügbarkeiten der Werkstatt", items: ["Tagesansicht", "Freie Termine prüfen", "Terminreservierung"] },
+    Kunden: { title: "Kunden", description: "Kundenstammdaten aus dem BookingFUX-Mandanten", items: ["Kundensuche", "Neuen Kunden erfassen", "Kontaktdaten aktualisieren"] },
+    Fahrzeuge: { title: "Fahrzeuge", description: "Fahrzeuge, Kennzeichen und Servicehistorie", items: ["Fahrzeugsuche", "Fahrzeug anlegen", "Kundenfahrzeuge verwalten"] },
+    "KI-Assistent": { title: "KI-Assistent", description: "Voice-Agent-Konfiguration und erlaubte Werkzeuge", items: ["Sprachen und Begrüßung", "21 Voice-Tools", "Browser-Mikrofon-Test"] },
+    Wissensdatenbank: { title: "Wissensdatenbank", description: "Freigegebene Informationen für den Voice-Agent", items: ["FAQs", "Dienstleistungen", "Öffnungszeiten und Unternehmensdaten"] },
+    Einstellungen: { title: "Einstellungen", description: "Mandant, Telefonie und Integrationsstatus", items: ["Mandant Werkstatt Nord", "Telefonie: Testmodus", "Integrationen verbinden"] },
+  };
+  const view = views[active] ?? views.Übersicht;
+  return <section className="workspace-view">
+    <div className="panel workspace-hero"><div><h2>{view.title}</h2><p>{view.description}</p></div><span className="status"><span /> Bereit</span></div>
+    <div className="workspace-cards">{view.items.map((item, index) => <button className="panel action-card" key={item} onClick={() => index === 0 && active === "Kalender" ? onNavigate("Kalender") : undefined}><b>{item}</b><small>{active === "Einstellungen" && index === 1 ? "SIP_PROVIDER=test · keine Live-Rufnummer" : "Bereit für die nächste Ausbaustufe"}</small><ArrowUpRight size={15} /></button>)}</div>
+  </section>;
 }
 createRoot(document.getElementById("root")!).render(<App />);
