@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 namespace DoctrineMigrations;
-use DoctrineDBALSchemaSchema;
-use DoctrineMigrationsAbstractMigration;
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\Migrations\AbstractMigration;
 final class Version20261225000800 extends AbstractMigration
 {
     public function getDescription(): string { return 'Seed clearly marked BookingFUX test tenant data'; }
