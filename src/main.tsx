@@ -25,6 +25,7 @@ import { bookingApi } from "./api";
 import "./styles.css";
 import "./workspace.css";
 import "./data-panel.css";
+import "./form.css";
 
 const nav = [
   ["Übersicht", LayoutDashboard],
@@ -463,9 +464,22 @@ function WorkspaceView({ active, onNavigate }: { active: string; onNavigate: (va
   const view = views[active] ?? views.Übersicht;
   const columns = active === "Kunden" ? ["name", "phone", "email"] : active === "Fahrzeuge" ? ["registration", "make", "model", "year", "customer_name"] : active === "Kalender" ? ["starts_at", "service", "customer_name", "status"] : [];
   return <section className="workspace-view">
+    {active === "Kunden" && <DemoCustomerForm onCreated={() => setLoadError("")} />}
     <div className="panel workspace-hero"><div><h2>{view.title}</h2><p>{view.description}</p></div><span className="status"><span /> Bereit</span></div>
     {(loading || loadError || columns.length > 0) && <div className="panel data-panel"><h3>{active === "Kalender" ? "Termine heute" : active}</h3>{loading ? <p>Daten werden geladen …</p> : loadError ? <p className="error-text">{loadError}</p> : rows.length === 0 ? <p>Keine Einträge vorhanden.</p> : <div className="data-table">{rows.map((row, index) => <div className="data-row" key={String(row.id ?? index)}>{columns.map((column) => <span key={column}><small>{column.replaceAll("_", " ")}</small><b>{column === "starts_at" && row[column] ? new Date(String(row[column])).toLocaleString("de-DE") : String(row[column] ?? "—")}</b></span>)}</div>)}</div>}</div>}
     <div className="workspace-cards">{view.items.map((item, index) => <button className="panel action-card" key={item} onClick={() => index === 0 && active === "Kalender" ? onNavigate("Kalender") : undefined}><b>{item}</b><small>{active === "Kalender" ? ["Termine nach Datum filtern", "Freie Slots aus der Buchungslogik", "Reservierung mit Doppelbuchungsschutz"][index] : active === "Kunden" ? ["Nach Name oder Telefonnummer suchen", "Name, Telefon und E-Mail erfassen", "Mandantengetrennte Stammdaten"][index] : active === "Fahrzeuge" ? ["Kennzeichen und VIN suchen", "Fahrzeug dem Kunden zuordnen", "Marke, Modell und Baujahr"][index] : active === "Live Call Center" ? ["Aktive Anrufe und Gesprächsdaten", "Warteschlange und Rückrufanfragen", "Übergabe an Mitarbeiter"][index] : active === "KI-Assistent" ? ["Mehrsprachige Begrüßung und Stimme", "Serverseitig validierte Werkzeuge", "Mikrofon-Test im Browser"][index] : active === "Wissensdatenbank" ? ["FAQs und freigegebene Dokumente", "Dienstleistungskatalog", "Öffnungszeiten und Regeln"][index] : ["Mandant und Rollen", "SIP_PROVIDER=test · keine Live-Rufnummer", "Provider-Integrationen"][index]}</small><ArrowUpRight size={15} /></button>)}</div>
   </section>;
+}
+function DemoCustomerForm({ onCreated }: { onCreated: () => void }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault(); setMessage("");
+    try { await bookingApi.createCustomer({ name, phone, email: email || undefined }); setName(""); setPhone(""); setEmail(""); setMessage("Kunde angelegt"); onCreated(); }
+    catch { setMessage("Kunde konnte nicht angelegt werden"); }
+  };
+  return <form className="panel customer-form" onSubmit={submit}><h3>Demo-Kunden erfassen</h3><div><input required value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" /><input required value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Telefon" /><input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="E-Mail optional" /><button className="primary" type="submit">Speichern</button></div>{message && <small>{message}</small>}</form>;
 }
 createRoot(document.getElementById("root")!).render(<App />);
