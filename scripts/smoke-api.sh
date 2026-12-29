@@ -24,8 +24,8 @@ test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/appointments?date=
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/callback-requests?status=open" "${AUTH[@]}")" = 200
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/service-requests?status=open" "${AUTH[@]}")" = 200
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/call-summaries" "${AUTH[@]}")" = 200
-test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$API_URL/api/voice/tools/update_customer" "${AUTH[@]}" -d '{"customer_id":"demo-customer","email":"anna.smoke@example.test"}')" = 200
-test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$API_URL/api/voice/tools/create_service_request" "${AUTH[@]}" -d '{"description":"Smoke test service request","customer_id":"demo-customer"}')" = 201
+test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$API_URL/api/voice/tools/update_customer" "${AUTH[@]}" -d '{"customer_id":"demo-customer-anna","email":"anna.smoke@example.test"}')" = 200
+test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$API_URL/api/voice/tools/create_service_request" "${AUTH[@]}" -d '{"description":"Smoke test service request","customer_id":"demo-customer-anna"}')" = 201
 WEBHOOK_BODY='{"event":"call.started","provider_call_id":"smoke"}'
 WEBHOOK_ID="smoke-$(date +%s%N)"
 WEBHOOK_SIG=$(printf '%s' "$WEBHOOK_BODY" | openssl dgst -sha256 -hmac "$APP_WEBHOOK_SECRET" | awk '{print $2}')
