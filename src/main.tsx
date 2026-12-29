@@ -97,6 +97,7 @@ function App() {
     setShowToast(true);
     setTimeout(() => setShowToast(false), 2200);
   };
+  const transferCall = () => { setCall(false); setShowToast(true); setTimeout(() => setShowToast(false), 2200); };
   return (
     <div className="app">
       <aside>
@@ -267,11 +268,11 @@ function App() {
                     <CheckCircle2 size={16} />
                     Termin anbieten
                   </button>
-                  <button className="outline">
+                  <button className="outline" onClick={transferCall}>
                     <ArrowUpRight size={16} />
                     Weiterleiten
                   </button>
-                  <button className="danger">
+                  <button className="danger" onClick={() => setCall(false)}>
                     <Phone size={16} />
                     Beenden
                   </button>
