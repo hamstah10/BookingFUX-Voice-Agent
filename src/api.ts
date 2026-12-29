@@ -15,6 +15,7 @@ export const bookingApi = {
   demoCustomers: () => request<{ customers: DemoCustomer[]; mode: string }>('/api/demo/customers'),
   demoVehicles: () => request<{ vehicles: DemoVehicle[]; mode: string }>('/api/demo/vehicles'),
   createCustomer: (body: { name: string; phone: string; email?: string }) => request<{ id: string; status: string }>('/api/customers', { method: 'POST', headers: { 'X-Tenant-Id': 'demo-tenant' }, body: JSON.stringify(body) }),
+  createVehicle: (body: { customer_id: string; registration: string; make: string; model: string; year?: number }) => request<{ id: string; status: string }>('/api/vehicles', { method: 'POST', headers: { 'X-Tenant-Id': 'demo-tenant' }, body: JSON.stringify(body) }),
   demoMetrics: () => request<{ metrics: { active_calls: number; appointments_today: number; callback_requests_open: number }; mode: string }>('/api/demo/dashboard/metrics'),
   telephonyStatus: () => request<{ provider: string; mode: string; connected: boolean }>('/api/telephony/status'),
   availability: (tenantId: string, date: string) => request<{ slots: AvailabilitySlot[] }>(`/api/appointments/availability?date=${encodeURIComponent(date)}`, { headers: { 'X-Tenant-Id': tenantId } }),
