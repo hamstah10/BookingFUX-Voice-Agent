@@ -11,6 +11,9 @@ AUTH=(-H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json')
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/health")" = 200
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/realtime/config")" = 200
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/telephony/status")" = 200
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/demo/customers")" = 200
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/demo/vehicles")" = 200
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/demo/appointments?date=$(date +%F)")" = 200
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$API_URL/api/voice/tools")" = 200
 test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$API_URL/api/voice/tools/get_services" -H 'Content-Type: application/json' -d '{}')" = 401
 test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$API_URL/api/voice/tools/get_business_information" "${AUTH[@]}" -d '{}')" = 200
