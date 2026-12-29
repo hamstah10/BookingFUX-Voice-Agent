@@ -24,6 +24,7 @@ import {
 import { bookingApi } from "./api";
 import "./styles.css";
 import "./workspace.css";
+import "./data-panel.css";
 
 const nav = [
   ["Übersicht", LayoutDashboard],
@@ -442,6 +443,14 @@ function Detail({
   );
 }
 function WorkspaceView({ active, onNavigate }: { active: string; onNavigate: (value: string) => void }) {
+  const [rows, setRows] = useState<Array<Record<string, string | number | undefined>>>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  useEffect(() => {
+    const loader = active === "Kunden" ? bookingApi.demoCustomers().then((data) => data.customers) : active === "Fahrzeuge" ? bookingApi.demoVehicles().then((data) => data.vehicles) : active === "Kalender" ? bookingApi.demoAppointments(dashboardDateIso).then((data) => data.appointments) : Promise.resolve([]);
+    setLoading(active === "Kunden" || active === "Fahrzeuge" || active === "Kalender"); setLoadError("");
+    loader.then((data) => setRows(data as Array<Record<string, string | number | undefined>>)).catch(() => { setRows([]); setLoadError("Daten konnten nicht geladen werden."); }).finally(() => setLoading(false));
+  }, [active]);
   const views: Record<string, { title: string; description: string; items: string[] }> = {
     "Live Call Center": { title: "Live Call Center", description: "Gespräche, Warteschlange und Browser-Testmodus", items: ["Aktive Gespräche", "Wartende Anrufe", "Mitarbeiterübernahme"] },
     Kalender: { title: "Kalender", description: "Termine und Verfügbarkeiten der Werkstatt", items: ["Tagesansicht", "Freie Termine prüfen", "Terminreservierung"] },
@@ -452,8 +461,10 @@ function WorkspaceView({ active, onNavigate }: { active: string; onNavigate: (va
     Einstellungen: { title: "Einstellungen", description: "Mandant, Telefonie und Integrationsstatus", items: ["Mandant Werkstatt Nord", "Telefonie: Testmodus", "Integrationen verbinden"] },
   };
   const view = views[active] ?? views.Übersicht;
+  const columns = active === "Kunden" ? ["name", "phone", "email"] : active === "Fahrzeuge" ? ["registration", "make", "model", "year", "customer_name"] : active === "Kalender" ? ["starts_at", "service", "customer_name", "status"] : [];
   return <section className="workspace-view">
     <div className="panel workspace-hero"><div><h2>{view.title}</h2><p>{view.description}</p></div><span className="status"><span /> Bereit</span></div>
+    {(loading || loadError || columns.length > 0) && <div className="panel data-panel"><h3>{active === "Kalender" ? "Termine heute" : active}</h3>{loading ? <p>Daten werden geladen …</p> : loadError ? <p className="error-text">{loadError}</p> : rows.length === 0 ? <p>Keine Einträge vorhanden.</p> : <div className="data-table">{rows.map((row, index) => <div className="data-row" key={String(row.id ?? index)}>{columns.map((column) => <span key={column}><small>{column.replaceAll("_", " ")}</small><b>{column === "starts_at" && row[column] ? new Date(String(row[column])).toLocaleString("de-DE") : String(row[column] ?? "—")}</b></span>)}</div>)}</div>}</div>}
     <div className="workspace-cards">{view.items.map((item, index) => <button className="panel action-card" key={item} onClick={() => index === 0 && active === "Kalender" ? onNavigate("Kalender") : undefined}><b>{item}</b><small>{active === "Einstellungen" && index === 1 ? "SIP_PROVIDER=test · keine Live-Rufnummer" : "Bereit für die nächste Ausbaustufe"}</small><ArrowUpRight size={15} /></button>)}</div>
   </section>;
 }
